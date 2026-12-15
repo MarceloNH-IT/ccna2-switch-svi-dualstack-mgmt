@@ -45,6 +45,17 @@ Implementación del switch `S1` en rack, cableado estructurado hacia `PC-A` y as
 
 ![Topología Física y Configuración IP de PC-A](01-physical-rack-topology.jpeg)
 
+## Prerrequisitos de Cableado y Ejecución en Terminal (CLI)
+
+Antes de ejecutar cualquiera de los scripts de la carpeta `Configs/`, es indispensable realizar correctamente las conexiones físicas entre el host de administración (`PC-A`) y el conmutador (`S1`):
+
+1. **Conexión de Administración Inicial (Consola):** Conectar un cable de consola desde el puerto **RS-232** de `PC-A` hacia el puerto **Console** de `S1`. Este enlace permite el acceso inicial fuera de banda cuando el switch aún no posee dirección IP ni servicios remotos activos.
+2. **Conexión de Red (Ethernet):** Conectar un cable directo de cobre (*Copper Straight-Through*) desde la interfaz **FastEthernet0** de `PC-A` hacia el puerto **GigabitEthernet1/0/6** de `S1` para habilitar el tráfico de datos y la gestión remota contra la SVI (`VLAN 99`).
+
+Una vez verificado el enlace físico y abierta la sesión de **Terminal** en `PC-A` (9600 bps), se aplican las configuraciones por etapas:
+
+![Ejecución de Configuración y Verificación CLI en Terminal](Config-terminal-scrip.jpeg)
+
 ## Verificación de Conectividad Dual-Stack
 
 Validación mediante pruebas ICMPv4 (`ping 192.168.1.2`) e ICMPv6 (`ping 2001:db8:acad:1::2`) desde `PC-A` hacia la SVI `VLAN 99` del switch `S1` con **0 % de pérdida de paquetes**:
@@ -52,6 +63,7 @@ Validación mediante pruebas ICMPv4 (`ping 192.168.1.2`) e ICMPv6 (`ping 2001:db
 ![Verificación de Conectividad Dual-Stack IPv4 e IPv6](02-dualstack-ping-verification.jpeg)
 
 ---
+
 
 ## Auditoría de Configuración y Validación Técnica (27/27)
 
