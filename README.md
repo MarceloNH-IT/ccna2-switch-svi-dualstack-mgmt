@@ -24,7 +24,7 @@ La configuración base está dividida en tres archivos independientes dentro de 
 
 | Etapa | Archivo | Función Técnica |
 | :--- | :--- | :--- |
-| **Tanda 1** | [`Configs /01-lab1.1.7-svi-vlan1-audit.cfg`](Configs/01-lab1.1.7-svi-vlan1-audit.cfg) | Inspección de `running-config`, NVRAM, estado de puertos en `VLAN 1` y prueba de activación de SVI predeterminada. |
+| **Tanda 1** | [`01-lab1.1.7-svi-vlan1-audit.cfg`](Configs/01-lab1.1.7-svi-vlan1-audit.cfg) | Inspección de `running-config`, NVRAM, estado de puertos en `VLAN 1` y prueba de activación de SVI predeterminada. |
 | **Tanda 2** | [`02-lab1.1.7-hardening-vlan99-dualstack.cfg`](Configs/02-lab1.1.7-hardening-vlan99-dualstack.cfg) | Hardening local (`enable secret`, `service password-encryption`, `banner motd`), creación de `VLAN 99` Dual-Stack, asignación de puertos `Gig1/0/1-24`, `ip default-gateway` y control de acceso en `console 0` y `vty 0 15`. |
 | **Tanda 3** | [`03-lab1.1.7-verification-and-save.cfg`](Configs/03-lab1.1.7-verification-and-save.cfg) | Diagnóstico de interfaces IPv4/IPv6, auditoría de tabla MAC y guardado persistente en NVRAM (`copy running-config startup-config`). |
 
