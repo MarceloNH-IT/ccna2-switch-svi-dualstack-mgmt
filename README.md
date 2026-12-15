@@ -120,13 +120,24 @@ Esta práctica replicada en Cisco Packet Tracer abarca el aprovisionamiento inic
 
 ---
 
-## Fase 2 — Acceso Remoto Seguro: Configuración de SSHv2 (Lab 1.3.6)
+---
 
-Complementando la configuración base del conmutador (Lab 1.1.7), esta segunda etapa reemplaza el acceso administrativo inicial por Telnet mediante **SSH versión 2** (`Configs/04-lab1.3.6-sshv2-config.cfg`):
+## Fase 2 — Acceso Remoto Seguro: Migración a SSHv2 (Lab 1.3.6)
 
-* **Cifrado y dominio:** Protección de contraseñas locales (`service password-encryption`), configuración de dominio (`ip domain-name netacad.pka`), generación de claves **RSA de 1024 bits** (`crypto key generate rsa`) y habilitación exclusiva de **SSHv2** (`ip ssh version 2`).
-* **Autenticación local y cierre de Telnet:** Creación de usuario administrativo (`username administrator secret cisco`) vinculado con `login local` y restricción `transport input ssh` en `line vty 0 15` (eliminando la contraseña de línea heredada con `no password`).
-* **Validación:** Verificación de rechazo de conexiones Telnet y establecimiento exitoso de sesión cifrada mediante `ssh -l administrator 10.10.10.2`.
+Complementando el aprovisionamiento base del conmutador (Lab 1.1.7), esta segunda fase reemplaza el acceso administrativo de prueba por Telnet mediante **SSH versión 2**, garantizando el cifrado extremo a extremo de credenciales y comandos en tránsito.
 
-![Configuración y Validación de Acceso Remoto Seguro SSHv2 - Lab 1.3.6](04-sshv2-verification.jpeg)
+### Scripts Modulares — Fase 2 (`Configs/`)
+
+| Etapa | Archivo de Configuración | Función Técnica |
+| :--- | :--- | :--- |
+| **Tanda 4** | [`Configs/04-lab1.3.6-ssh-crypto-setup.cfg`](Configs/04-lab1.3.6-ssh-crypto-setup.cfg) | Bloqueo de búsquedas DNS (`no ip domain-lookup`), cifrado de claves locales (`service password-encryption`), dominio `netacad.pka` y generación de par **RSA de 1024 bits**. |
+| **Tanda 5** | [`Configs/05-lab1.3.6-sshv2-vty-hardening.cfg`](Configs/05-lab1.3.6-sshv2-vty-hardening.cfg) | Habilitación exclusiva de **SSHv2** (`ip ssh version 2`), creación de credencial local (`username administrator secret cisco`) y bloqueo de Telnet (`transport input ssh` en `line vty 0 15`). |
+| **Tanda 6** | [`Configs/06-lab1.3.6-ssh-audit-save.cfg`](Configs/06-lab1.3.6-ssh-audit-save.cfg) | Auditoría de servidor y sesiones cifradas (`show ip ssh`, `show ssh`) y respaldo persistente en NVRAM (`copy running-config startup-config`). |
+
+### Validación de Cifrado y Bloqueo de Telnet
+
+1. **Rechazo de conexiones en texto plano:** Al intentar reconectar mediante `telnet 10.10.10.2` desde `PC1`, el switch deniega el acceso al haberse eliminado `telnet` de las líneas virtuales.
+2. **Sesión administrativa cifrada:** Ingreso remoto exitoso mediante `ssh -l administrator 10.10.10.2` sobre **SSHv2**, auditoría de túnel activo y validación **100 %** completada:
+
+![Configuración y Validación de Acceso Remoto Seguro SSHv2 - Lab 1.3.6](04-lab1.3.6-sshv2-verification.jpg)
 
