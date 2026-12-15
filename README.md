@@ -81,3 +81,6 @@ Para agilizar la implementación y facilitar la replicación del laboratorio por
 
 > **Nota de Seguridad — Telnet vs. SSH:**  
 > En este laboratorio se utiliza **Telnet** en las líneas VTY exclusivamente con fines educativos para comprobar la conectividad remota contra la SVI. En entornos de producción, Telnet se considera inseguro y obsoleto debido a que envía credenciales y comandos en texto sin cifrar, exponiendo el tráfico a intercepciones. Como buena práctica de ciberseguridad en redes reales (y en los siguientes laboratorios de esta serie), se deshabilita Telnet y se implementa **SSHv2** (`transport input ssh`) para garantizar sesiones administrativas cifradas.
+
+
+
