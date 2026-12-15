@@ -52,3 +52,14 @@ Validación mediante pruebas ICMPv4 (`ping 192.168.1.2`) e ICMPv6 (`ping 2001:db
 Comprobación integral de parámetros de Capa 1, Capa 2, Capa 3 (IPv4/IPv6), enrutamiento de gestión y control de acceso en consola y líneas VTY (**27/27 ítems validados**):
 
 ![Auditoría y Validación de Parámetros del Switch](03-assessment-verification.jpg)
+
+
+
+## Resumen del Laboratorio y Aprendizajes (CCNA 2)
+
+Esta práctica replicada en Cisco Packet Tracer aborda el aprovisionamiento y aseguramiento inicial (*hardening*) de un switch Cisco IOS en modo físico. El objetivo principal es auditar el estado predeterminado del equipo, aislar la administración remota fuera de la `VLAN 1` nativa mediante una **SVI dedicada (`VLAN 99`) con direccionamiento Dual-Stack (IPv4 e IPv6)**, configurar el enrutamiento de gestión (`ip default-gateway`) y restringir el acceso en consola y líneas virtuales (`VTY`).
+
+Para agilizar la implementación y facilitar la replicación del laboratorio por etapas, el repositorio incluye los **scripts modulares en la carpeta `Configs/`**, permitiendo desplegar, auditar y guardar la configuración en NVRAM de forma rápida y estructurada.
+
+> **Nota de Seguridad — Telnet vs. SSH:**  
+> En este laboratorio se utiliza **Telnet** en las líneas VTY exclusivamente con fines educativos para comprobar la conectividad remota contra la SVI. En entornos de producción, Telnet se considera inseguro y obsoleto debido a que envía credenciales y comandos en texto sin cifrar, exponiendo el tráfico a intercepciones. Como buena práctica de ciberseguridad en redes reales (y en los siguientes laboratorios de esta serie), se deshabilita Telnet y se implementa **SSHv2** (`transport input ssh`) para garantizar sesiones administrativas cifradas.
