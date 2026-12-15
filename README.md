@@ -39,6 +39,12 @@ La configuración está dividida en tres archivos independientes dentro de la ca
 
 ---
 
+## Topología Física y Configuración del Host
+
+Implementación del switch `S1` en rack, cableado estructurado hacia `PC-A` y asignación de direccionamiento Dual-Stack (IPv4 e IPv6) en la interfaz de red del equipo:
+
+![Topología Física y Configuración IP de PC-A](01-physical-rack-topology.jpeg)
+
 ## Verificación de Conectividad Dual-Stack
 
 Validación mediante pruebas ICMPv4 (`ping 192.168.1.2`) e ICMPv6 (`ping 2001:db8:acad:1::2`) desde `PC-A` hacia la SVI `VLAN 99` del switch `S1` con **0 % de pérdida de paquetes**:
