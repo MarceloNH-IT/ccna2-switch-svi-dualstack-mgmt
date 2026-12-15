@@ -116,3 +116,17 @@ Esta práctica replicada en Cisco Packet Tracer abarca el aprovisionamiento inic
 > **Nota de Seguridad — Telnet vs. SSH:**  
 > En este laboratorio se habilita **Telnet** en las líneas VTY únicamente para validar conectividad remota contra la SVI. En redes de producción, Telnet se descarta porque transmite contraseñas y comandos en texto sin cifrar; como buena práctica de ciberseguridad (implementada en el siguiente laboratorio), se reemplaza por **SSHv2** (`transport input ssh`).
 
+| **Fase 2 (Lab 1.3.6)** | [`Configs/04-lab1.3.6-sshv2-config.cfg`](Configs/04-lab1.3.6-sshv2-config.cfg) | **Acceso Remoto Seguro (SSHv2):** Cifrado de claves, dominio `netacad.pka`, par RSA de `1024` bits, usuario local `administrator` y bloqueo de Telnet en `vty 0 15`. |
+
+---
+
+## Fase 2 — Acceso Remoto Seguro: Configuración de SSHv2 (Lab 1.3.6)
+
+Complementando la configuración base del conmutador (Lab 1.1.7), esta segunda etapa reemplaza el acceso administrativo inicial por Telnet mediante **SSH versión 2** (`Configs/04-lab1.3.6-sshv2-config.cfg`):
+
+* **Cifrado y dominio:** Protección de contraseñas locales (`service password-encryption`), configuración de dominio (`ip domain-name netacad.pka`), generación de claves **RSA de 1024 bits** (`crypto key generate rsa`) y habilitación exclusiva de **SSHv2** (`ip ssh version 2`).
+* **Autenticación local y cierre de Telnet:** Creación de usuario administrativo (`username administrator secret cisco`) vinculado con `login local` y restricción `transport input ssh` en `line vty 0 15` (eliminando la contraseña de línea heredada con `no password`).
+* **Validación:** Verificación de rechazo de conexiones Telnet y establecimiento exitoso de sesión cifrada mediante `ssh -l administrator 10.10.10.2`.
+
+![Configuración y Validación de Acceso Remoto Seguro SSHv2 - Lab 1.3.6](04-sshv2-verification.jpeg)
+
