@@ -1,10 +1,10 @@
 # Cisco IOS Switch: Hardening Inicial y SVI Dual-Stack (VLAN 99)
 
 ![Platform](https://img.shields.io/badge/Platform-Cisco%20IOS%2016.3.2%20(Catalyst%203650)-1BA0D7?style=flat-square&logo=cisco)
-![Course](https://img.shields.io/badge/CCNA%202-Switching%2C%20Routing%20%26%20Wireless-2EA44F?style=flat-square)
+![Domain](https://img.shields.io/badge/Networking-Switching%20%26%20VLAN%20Security-2EA44F?style=flat-square)
 ![Stack](https://img.shields.io/badge/Protocol-Dual--Stack%20IPv4%20%2F%20IPv6-00BCEB?style=flat-square)
 
-Implementación práctica de aprovisionamiento y aseguramiento básico de un conmutador multicapa/capa 2 Cisco IOS en modo físico (**PTPM**). El laboratorio cubre la auditoría inicial del dispositivo, migración de la interfaz administrativa desde la `VLAN 1` nativa hacia una **SVI dedicada (`VLAN 99`)** con direccionamiento **Dual-Stack (IPv4 e IPv6)**, control de acceso en consola y líneas VTY, y pruebas de conectividad extremo a extremo.
+Guía técnica y scripts modulares de configuración para el aprovisionamiento inicial, aseguramiento (*hardening*) y administración remota de un conmutador Cisco IOS. El proyecto cubre la auditoría del estado base del equipo, la migración de la interfaz administrativa desde la `VLAN 1` nativa hacia una **SVI dedicada (`VLAN 99`)** con direccionamiento **Dual-Stack (IPv4 e IPv6)**, el control de acceso local y remoto, y las pruebas de conectividad extremo a extremo.
 
 ---
 
@@ -17,34 +17,30 @@ Implementación práctica de aprovisionamiento y aseguramiento básico de un con
 
 ---
 
-## Fases de Implementación
+## Scripts de Configuración por Etapas
 
-### Parte 1: Cableado Físico y Auditoría de Estado Base
-1. **Conexión inicial por consola:** Al tratarse de un equipo sin configuración previa (`startup-config is not present` en NVRAM), el primer acceso se realiza físicamente mediante cable de consola (`RS-232` a puerto `Console`), ya que el equipo carece de dirección IP y credenciales para sesiones remotas.
-2. **Inspección de Capa 1, 2 y 3:**
-   * En estado predeterminado, los 28 puertos GigabitEthernet (`Gig1/0/1-24` y `Gig1/1/1-4`) pertenecen a la `VLAN 1` (`default`).
-   * Conectar el cable directo Ethernet a `Gig1/0/6` levanta el estado físico y el protocolo de línea del puerto (`up/up`), pero la SVI `VLAN 1` permanece en `administratively down` hasta ejecutar `no shutdown`, y sin procesamiento IPv4 hasta asignar una dirección IP.
+La configuración está dividida en tres archivos independientes dentro de la carpeta [`Configs/`](Configs) para facilitar su aplicación progresiva y validación en cada fase:
 
-### Parte 2: Hardening y Migración de Gestión a `VLAN 99`
-* **Seguridad local:** Desactivación de búsqueda DNS ante comandos mal escritos (`no ip domain-lookup`), cifrado fuerte MD5 Type 5 para modo privilegiado (`enable secret`), ofuscación Type 7 para claves en texto plano (`service password-encryption`) y aviso legal previo al login (`banner motd`).
-* **Aislamiento de SVI (`VLAN 99`):** Creación de una VLAN de administración separada de la `VLAN 1` por defecto para reducir exposición ante conexiones en puertos no configurados. La interfaz virtual `VLAN 99` pasa a estado `up/up` únicamente cuando se le asignan puertos físicos activos (`interface range GigabitEthernet1/0/1 - 24`).
-* **Enrutamiento entre subredes:** Configuración de `ip default-gateway 192.168.1.1` para permitir que el switch responda paquetes de administración provenientes de redes remotas detrás de un router.
-* **Control de líneas:** Protección con contraseña (`login`) y sincronización de mensajes de consola (`logging synchronous`) en `line console 0` para evitar interrupciones al tipear comandos, junto con habilitación de acceso remoto en `line vty 0 15`.
-
-### Parte 3: Verificación de Conectividad y Persistencia
-* **Pruebas ICMPv4 e ICMPv6:** Ejecución de `ping 192.168.1.2` y `ping 2001:db8:acad:1::2` desde `PC-A` con **0 % de pérdida de paquetes**.
-* **Administración remota y despliegue:** Acceso remoto mediante cliente Telnet desde `PC-A` hacia la SVI `192.168.1.2`, guardado de configuración activa hacia NVRAM (`copy running-config startup-config`) y retiro del cable de consola para operación en producción.
-* **Nota de seguridad (Próximo paso):** Telnet transmite credenciales y comandos en texto plano; en entornos productivos y en el siguiente laboratorio de esta serie se reemplaza por **SSHv2** (`transport input ssh`) con generación de claves RSA.
+| Etapa | Archivo | Función Técnica |
+| :--- | :--- | :--- |
+| **Tanda 1** | [`Configs/01-svi-vlan1-audit.cfg`](Configs/01-svi-vlan1-audit.cfg) | Inspección de `running-config`, NVRAM, estado de puertos en `VLAN 1` y prueba de activación de SVI predeterminada. |
+| **Tanda 2** | [`Configs/02-hardening-vlan99-dualstack.cfg`](Configs/02-hardening-vlan99-dualstack.cfg) | Hardening local (`enable secret`, `service password-encryption`, `banner motd`), creación de `VLAN 99` Dual-Stack, asignación de puertos `Gig1/0/1-24`, `ip default-gateway` y control de acceso en `console 0` y `vty 0 15`. |
+| **Tanda 3** | [`Configs/03-verification-and-save.cfg`](Configs/03-verification-and-save.cfg) | Diagnóstico de interfaces IPv4/IPv6, auditoría de tabla MAC y guardado persistente en NVRAM (`copy running-config startup-config`). |
 
 ---
 
-## Evidencia de Ejecución
+## Arquitectura de Seguridad y Operación
 
-* **Topología física en Rack y Mesa:** [`img/01-physical-rack-topology.png`](img/01-physical-rack-topology.png)
-* **Verificación Dual-Stack IPv4/IPv6:** [`img/02-dualstack-ping-verification.png`](img/02-dualstack-ping-verification.png)
-* **Validación de laboratorio al 100 %:** [`img/03-lab-completion-100.png`](img/03-lab-completion-100.png)
+1. **Aislamiento de Administración (`VLAN 99`):** En estado de fábrica, todos los puertos físicos de un switch Cisco pertenecen a la `VLAN 1`. Migrar la SVI de gestión hacia una VLAN dedicada (`VLAN 99`) evita que cualquier equipo conectado a un puerto sin configurar alcance directamente la interfaz de administración.
+2. **Activación Lógica de SVI:** Una interfaz virtual de switch (`interface vlan 99`) permanece en estado `down` aunque se ejecute `no shutdown` hasta que al menos un puerto físico activo sea asignado a dicha VLAN (`switchport access vlan 99`).
+3. **Coexistencia Dual-Stack (IPv4 / IPv6):** Configuración simultánea de dirección IPv4 privada (`RFC 1918`), dirección IPv6 Unicast Global de documentación (`RFC 3849`) y dirección `Link-Local` estática (`fe80::2`) para gestión en el enlace local.
+4. **Enrutamiento de Gestión (`ip default-gateway`):** Definición de puerta de enlace predeterminada en Capa 2 para permitir que el switch responda tráfico administrativo proveniente de subredes remotas detrás de un router.
+5. **Próxima Capa de Seguridad:** El acceso remoto mediante Telnet se emplea en esta etapa únicamente para validar conectividad y sesiones VTY; en la siguiente iteración del laboratorio se reemplaza por **SSHv2** (`transport input ssh`) con cifrado de claves RSA.
 
 ---
 
-## Scripts del Laboratorio
-* [`configs/S1-lab-1.1.7-por-partes.cfg`](configs/S1-lab-1.1.7-por-partes.cfg): Secuencia completa de comandos Cisco IOS organizada por bloques funcionales.
+## Verificación de Conectividad Dual-Stack
+
+Validación mediante pruebas ICMPv4 (`ping 192.168.1.2`) e ICMPv6 (`ping 2001:db8:acad:1::2`) desde `PC-A` hacia la SVI `VLAN 99` del switch `S1` con **0 % de pérdida de paquetes**:
+
+![Verificación de Conectividad Dual-Stack IPv4 e IPv6](02-dualstack-ping-verification.jpeg)
