@@ -44,3 +44,11 @@ La configuración está dividida en tres archivos independientes dentro de la ca
 Validación mediante pruebas ICMPv4 (`ping 192.168.1.2`) e ICMPv6 (`ping 2001:db8:acad:1::2`) desde `PC-A` hacia la SVI `VLAN 99` del switch `S1` con **0 % de pérdida de paquetes**:
 
 ![Verificación de Conectividad Dual-Stack IPv4 e IPv6](02-dualstack-ping-verification.jpeg)
+
+---
+
+## Auditoría de Configuración y Validación Técnica (27/27)
+
+Comprobación integral de parámetros de Capa 1, Capa 2, Capa 3 (IPv4/IPv6), enrutamiento de gestión y control de acceso en consola y líneas VTY (**27/27 ítems validados**):
+
+![Auditoría y Validación de Parámetros del Switch](03-assessment-verification.jpg)
