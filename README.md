@@ -20,13 +20,13 @@ Guía técnica y scripts modulares de configuración para el aprovisionamiento i
 
 ## Scripts de Configuración por Etapas — Fase 1 (Lab 1.1.7)
 
-La configuración base está dividida en tres archivos independientes dentro de la carpeta [`Configs/`](Configs) para facilitar su aplicación progresiva y validación en cada etapa:
+La configuración base está dividida en tres archivos independientes dentro de la carpeta [`Configs/`](./Configs) para facilitar su aplicación progresiva y validación en cada etapa:
 
 | Etapa | Archivo | Función Técnica |
 | :--- | :--- | :--- |
-| **Tanda 1** | [`Configs/01-lab1.1.7-svi-vlan1-audit.cfg`](Configs/01-lab1.1.7-svi-vlan1-audit.cfg) | Inspección de `running-config`, NVRAM, estado de puertos en `VLAN 1` y prueba de activación de SVI predeterminada. |
-| **Tanda 2** | [`Configs/02-lab1.1.7-hardening-vlan99-dualstack.cfg`](Configs/02-lab1.1.7-hardening-vlan99-dualstack.cfg) | Hardening local (`enable secret`, `service password-encryption`, `banner motd`), creación de `VLAN 99` Dual-Stack, asignación de puertos `Gig1/0/1-24`, `ip default-gateway` y control de acceso en `console 0` y `vty 0 15`. |
-| **Tanda 3** | [`Configs/03-lab1.1.7-verification-and-save.cfg`](Configs/03-lab1.1.7-verification-and-save.cfg) | Diagnóstico de interfaces IPv4/IPv6, auditoría de tabla MAC y guardado persistente en NVRAM (`copy running-config startup-config`). |
+| **Tanda 1** | [`01-lab1.1.7-svi-vlan1-audit.cfg`](./Configs/01-lab1.1.7-svi-vlan1-audit.cfg) | Inspección de `running-config`, NVRAM, estado de puertos en `VLAN 1` y prueba de activación de SVI predeterminada. |
+| **Tanda 2** | [`02-lab1.1.7-hardening-vlan99-dualstack.cfg`](./Configs/02-lab1.1.7-hardening-vlan99-dualstack.cfg) | Hardening local (`enable secret`, `service password-encryption`, `banner motd`), creación de `VLAN 99` Dual-Stack, asignación de puertos `Gig1/0/1-24`, `ip default-gateway` y control de acceso en `console 0` y `vty 0 15`. |
+| **Tanda 3** | [`03-lab1.1.7-verification-and-save.cfg`](./Configs/03-lab1.1.7-verification-and-save.cfg) | Diagnóstico de interfaces IPv4/IPv6, auditoría de tabla MAC y guardado persistente en NVRAM (`copy running-config startup-config`). |
 
 ---
 
@@ -44,7 +44,7 @@ La configuración base está dividida en tres archivos independientes dentro de 
 
 Implementación del switch `S1` en rack, cableado estructurado hacia `PC-A` y asignación de direccionamiento Dual-Stack (IPv4 e IPv6) en la interfaz de red del equipo:
 
-![Topología Física y Configuración IP de PC-A](01-physical-rack-topology.jpeg)
+![Topología Física y Configuración IP de PC-A](./01-physical-rack-topology.jpeg)
 
 ## Prerrequisitos de Cableado y Ejecución en Terminal (CLI)
 
@@ -55,13 +55,13 @@ Antes de ejecutar cualquiera de los scripts de la carpeta `Configs/`, es indispe
 
 Una vez verificado el enlace físico y abierta la sesión de **Terminal** en `PC-A` (9600 bps), se aplican las configuraciones por etapas:
 
-![Ejecución de Configuración y Verificación CLI en Terminal](Config-terminal-scrip.jpeg)
+![Ejecución de Configuración y Verificación CLI en Terminal](./Config-terminal-scrip.jpeg)
 
 ## Verificación de Conectividad Dual-Stack
 
 Validación mediante pruebas ICMPv4 (`ping 192.168.1.2`) e ICMPv6 (`ping 2001:db8:acad:1::2`) desde `PC-A` hacia la SVI `VLAN 99` del switch `S1` con **0 % de pérdida de paquetes**:
 
-![Verificación de Conectividad Dual-Stack IPv4 e IPv6](02-dualstack-ping-verification.jpeg)
+![Verificación de Conectividad Dual-Stack IPv4 e IPv6](./02-dualstack-ping-verification.jpeg)
 
 ---
 
@@ -69,7 +69,7 @@ Validación mediante pruebas ICMPv4 (`ping 192.168.1.2`) e ICMPv6 (`ping 2001:db
 
 Comprobación integral de parámetros de Capa 1, Capa 2, Capa 3 (IPv4/IPv6), enrutamiento de gestión y control de acceso en consola y líneas VTY (**27/27 ítems validados**):
 
-![Auditoría y Validación de Parámetros del Switch](03-assessment-verification.jpg)
+![Auditoría y Validación de Parámetros del Switch](./03-assessment-verification.jpg)
 
 ---
 
@@ -81,16 +81,16 @@ Complementando el aprovisionamiento base del conmutador (Lab 1.1.7), esta segund
 
 | Etapa | Archivo de Configuración | Función Técnica |
 | :--- | :--- | :--- |
-| **Tanda 4** | [`Configs/04-lab1.3.6-ssh-crypto-setup.cfg`](Configs/04-lab1.3.6-ssh-crypto-setup.cfg) | Bloqueo de búsquedas DNS (`no ip domain-lookup`), cifrado de claves locales (`service password-encryption`), dominio `netacad.pka` y generación de par **RSA de 1024 bits**. |
-| **Tanda 5** | [`Configs/05-lab1.3.6-sshv2-vty-hardening.cfg`](Configs/05-lab1.3.6-sshv2-vty-hardening.cfg) | Habilitación exclusiva de **SSHv2** (`ip ssh version 2`), creación de credencial local (`username administrator secret cisco`) y bloqueo de Telnet (`transport input ssh` en `line vty 0 15`). |
-| **Tanda 6** | [`Configs/06-lab1.3.6-ssh-audit-save.cfg`](Configs/06-lab1.3.6-ssh-audit-save.cfg) | Auditoría de servidor y sesiones cifradas (`show ip ssh`, `show ssh`) y respaldo persistente en NVRAM (`copy running-config startup-config`). |
+| **Tanda 4** | [`04-lab1.3.6-ssh-crypto-setup.cfg`](./Configs/04-lab1.3.6-ssh-crypto-setup.cfg) | Bloqueo de búsquedas DNS (`no ip domain-lookup`), cifrado de claves locales (`service password-encryption`), dominio `netacad.pka` y generación de par **RSA de 1024 bits**. |
+| **Tanda 5** | [`05-lab1.3.6-sshv2-vty-hardening.cfg`](./Configs/05-lab1.3.6-sshv2-vty-hardening.cfg) | Habilitación exclusiva de **SSHv2** (`ip ssh version 2`), creación de credencial local (`username administrator secret cisco`) y bloqueo de Telnet (`transport input ssh` en `line vty 0 15`). |
+| **Tanda 6** | [`06-lab1.3.6-ssh-audit-save.cfg`](./Configs/06-lab1.3.6-ssh-audit-save.cfg) | Auditoría de servidor y sesiones cifradas (`show ip ssh`, `show ssh`) y respaldo persistente en NVRAM (`copy running-config startup-config`). |
 
 ### Validación de Cifrado y Bloqueo de Telnet
 
 1. **Rechazo de conexiones en texto plano:** Al intentar reconectar mediante `telnet 10.10.10.2` desde `PC1`, el switch deniega el acceso al haberse eliminado `telnet` de las líneas virtuales.
 2. **Sesión administrativa cifrada:** Ingreso remoto exitoso mediante `ssh -l administrator 10.10.10.2` sobre **SSHv2**, auditoría de túnel activo y validación **100 %** completada:
 
-![Configuración y Validación de Acceso Remoto Seguro SSHv2 - Lab 1.3.6](04-lab1.3.6-sshv2-verification.jpg)
+![Configuración y Validación de Acceso Remoto Seguro SSHv2 - Lab 1.3.6](./04-lab1.3.6-sshv2-verification.jpg)
 
 ---
 
@@ -119,7 +119,6 @@ Resultados obtenidos durante la inspección inicial y final del conmutador **Cis
 - **Protección de credenciales y persistencia:** `service password-encryption` cifra las claves en texto plano dentro de `running-config` antes de guardarlas en NVRAM (`copy running-config startup-config`).
 - **Cierre de Seguridad (Telnet vs. SSHv2):** En la Fase 1 se habilita Telnet únicamente para comprobar conectividad remota contra la SVI; en la Fase 2 se deshabilita por completo (`transport input ssh`) para evitar el envío de credenciales en texto sin cifrar y asegurar las sesiones mediante **SSHv2**.
 - **Comprobación de conectividad (`ping`):** En la primera prueba ICMPv4/ICMPv6 desde `PC-A`, el primer paquete puede perderse mientras se resuelve la dirección MAC mediante ARP/NDP; los paquetes siguientes responden con **0 % de pérdida**.
-
 ---
 
 ## Resumen del Laboratorio (CCNA 2)
