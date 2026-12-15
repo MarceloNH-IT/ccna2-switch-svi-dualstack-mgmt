@@ -82,5 +82,37 @@ Para agilizar la implementación y facilitar la replicación del laboratorio por
 > **Nota de Seguridad — Telnet vs. SSH:**  
 > En este laboratorio se utiliza **Telnet** en las líneas VTY exclusivamente con fines educativos para comprobar la conectividad remota contra la SVI. En entornos de producción, Telnet se considera inseguro y obsoleto debido a que envía credenciales y comandos en texto sin cifrar, exponiendo el tráfico a intercepciones. Como buena práctica de ciberseguridad en redes reales (y en los siguientes laboratorios de esta serie), se deshabilita Telnet y se implementa **SSHv2** (`transport input ssh`) para garantizar sesiones administrativas cifradas.
 
+## Auditoría de Hardware y Sistema (`show` Commands)
 
+Resultados obtenidos durante la inspección inicial y final del conmutador **Cisco Catalyst 3650** mediante consola CLI:
+
+| Comando Ejecutado | Parámetro Auditado | Resultado Verificado |
+| :--- | :--- | :--- |
+| `show version` | Versión de IOS, imagen y MAC base | IOS `16.3.2` · Imagen `CAT3K_CAA-UNIVERSALK9` · MAC `00:60:2F:DE:17:2D` |
+| `dir flash:` | Archivo binario en memoria Flash | `cat3k_caa-universalk9.16.03.02.SPA.bin` |
+| `show running-config` | Puertos físicos y líneas virtuales | **28 interfaces GigabitEthernet** (`Gig1/0/1-24`, `Gig1/1/1-4`) · Líneas VTY `0 4` (hasta `0 15`) |
+| `show startup-config` | Configuración persistente en NVRAM | `startup-config is not present` (equipo limpio de fábrica) |
+| `show interface gig1/0/6` | Estado físico, velocidad y dúplex | `up / up (connected)` · `Full-duplex, 100Mb/s` · MAC física independiente |
+| `show vlan` | VLAN predeterminada | `VLAN 1` (`default`), estado `active`, tipo Ethernet estándar (`enet`) |
+| `show interface vlan 99` | Estado y ancho de banda de SVI | `up / up` · Ancho de banda `100000 Kbit` (**100 Mbps**) |
+
+---
+
+## Puntos Clave de la Práctica y Reflexión Técnica
+
+* **¿Por qué iniciar por Consola y no por red?** Un switch sin configuración en NVRAM carece de dirección IP y credenciales, por lo que requiere acceso físico fuera de banda (`RS-232` a `Console`) antes de habilitar la gestión remota.
+* **Comportamiento de una SVI (`VLAN 1` vs. `VLAN 99`):** Conectar un cable levanta la interfaz física, pero una SVI permanece apagada hasta ejecutar `no shutdown` y requiere al menos un puerto físico activo asignado (`Gig1/0/1-24`) para pasar a estado `up/up`.
+* **¿Por qué migrar fuera de la `VLAN 1`?** Todos los puertos de fábrica pertenecen a la `VLAN 1`; mover la administración a `VLAN 99` aísla el tráfico de gestión frente a conexiones no autorizadas en puertos sin configurar.
+* **Control de acceso en líneas (`login` y `vty`):** El comando `login` exige contraseña al iniciar sesión (sin contraseña en `vty`, el switch bloquea el acceso remoto), mientras que `logging synchronous` evita que los mensajes del sistema interrumpan los comandos al escribir.
+* **Protección de credenciales y persistencia:** `service password-encryption` cifra las claves en texto plano dentro de `running-config` antes de guardarlas en NVRAM (`copy running-config startup-config`).
+* **Comprobación de conectividad (`ping`):** En la primera prueba ICMPv4/ICMPv6 desde `PC-A`, el primer paquete puede perderse mientras se resuelve la dirección MAC mediante ARP/NDP; los paquetes siguientes responden con **0 % de pérdida**.
+
+---
+
+## Resumen del Laboratorio (CCNA 2)
+
+Esta práctica replicada en Cisco Packet Tracer abarca el aprovisionamiento inicial (*hardening*), migración de SVI a **VLAN 99 Dual-Stack (IPv4/IPv6)**, enrutamiento de gestión (`ip default-gateway`) y validación remota de un switch Cisco IOS. Los scripts de la carpeta [`Configs/`](Configs) permiten ejecutar cada fase de forma ordenada y reproducible.
+
+> **Nota de Seguridad — Telnet vs. SSH:**  
+> En este laboratorio se habilita **Telnet** en las líneas VTY únicamente para validar conectividad remota contra la SVI. En redes de producción, Telnet se descarta porque transmite contraseñas y comandos en texto sin cifrar; como buena práctica de ciberseguridad (implementada en el siguiente laboratorio), se reemplaza por **SSHv2** (`transport input ssh`).
 
